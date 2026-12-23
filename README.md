@@ -1,53 +1,38 @@
 # Text Translator
 
-A modern and responsive text translation web application built with **React, Tailwind CSS, JavaScript, and Node.js**, integrated with the Google Translator service through RapidAPI.
+A responsive text translation web application built using **React, Tailwind CSS, and JavaScript**, integrated with the **Google Translator MCP service through RapidAPI**.
 
-The application provides a simple interface for translating text between supported languages, making multilingual communication easier and more convenient.
+The application provides a simple interface for translating text between supported languages.
 
 ## Features
 
-- **Text Translation:** Translate entered text into the selected target language.
-- **Language Selection:** Choose source and target languages.
-- **User-Friendly Interface:** Clean and intuitive application design.
-- **Responsive Design:** Supports desktop, tablet, and mobile screen sizes.
-- **Copy Translation:** Copy translated text easily.
-- **Clear Text:** Clear the entered text and translation.
-- **Input Validation:** Handle empty text input.
-- **Error Handling:** Handle translation request failures and API errors.
-- **API Integration:** Communicate with the Google Translator service through RapidAPI.
+- Text translation using Google Translator.
+- Source and target language selection.
+- Clean and user-friendly interface.
+- Responsive design for different screen sizes.
+- Copy translated text.
+- Clear input and translation output.
+- Input validation.
+- API error handling.
 
 ## Technologies Used
 
-### Frontend
 - React.js
 - JavaScript
 - Tailwind CSS
-- Vite
-
-### Backend
 - Node.js
 - RapidAPI
-- Google Translator service
-
-### Development Tools
-- Visual Studio Code
-- npm
-- Git
-- GitHub
+- Google Translator MCP service
+- Vite
 
 ## Project Structure
 
 ```text
 Text Translator/
-│
 ├── public/
-│
 ├── scripts/
-│
 ├── server/
-│
 ├── src/
-│
 ├── .env.example
 ├── .gitignore
 ├── index.html
@@ -57,113 +42,90 @@ Text Translator/
 └── README.md
 ```
 
-## Installation and Setup
-
-Follow these steps to run the application locally.
+## Setup and Installation
 
 ### 1. Clone the Repository
 
-```bash
+```powershell
 git clone https://github.com/lglithika3-cpu/Text-Translator.git
 ```
 
 ### 2. Navigate to the Project Directory
 
-```bash
+```powershell
 cd Text-Translator
 ```
 
 ### 3. Install Dependencies
 
-Install the required project dependencies using npm.
-
-```bash
+```powershell
 npm install
 ```
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the root directory of the project.
-
-Add your RapidAPI configuration:
+Create a `.env` file in the root project directory and add your RapidAPI configuration:
 
 ```env
-RAPIDAPI_KEY=your_rapidapi_key
+RAPIDAPI_KEY=your_new_key
 RAPIDAPI_HOST=google-translator9.p.rapidapi.com
 RAPIDAPI_MCP_URL=https://mcp.rapidapi.com
 PORT=3001
 ```
 
-Replace `your_rapidapi_key` with your valid RapidAPI key.
+Replace `your_new_key` with your valid RapidAPI key.
 
-**Important:** Keep your API key private. Never upload the `.env` file or expose API credentials in frontend code or a public GitHub repository.
+**Security:** Never upload your `.env` file or expose your API credentials in the public GitHub repository.
 
 ### 5. Start the Application
 
-Run the following command:
-
-```bash
+```powershell
 npm start
 ```
 
-This starts the frontend and API server using the configured project scripts.
-
 ### 6. Open the Application
 
-Open your browser and visit:
+Open your browser and navigate to:
 
-```text
 http://localhost:5173
-```
 
-The Text Translator application should now be accessible locally.
-
-## Available npm Commands
+## Available Commands
 
 | Command | Description |
 |---|---|
 | `npm start` | Starts the frontend and API server |
-| `npm run dev` | Starts the Vite frontend only |
-| `npm run dev:server` | Starts the API server only |
-| `npm run build` | Generates the production build |
+| `npm run dev` | Starts only the Vite frontend |
+| `npm run dev:server` | Starts only the API server |
+| `npm run build` | Creates the production build |
 | `npm run lint` | Runs the project linter |
 
 ## API Integration
 
-The application integrates with the Google Translator service through RapidAPI.
+The application uses the Google Translator MCP service through RapidAPI for translation functionality.
 
-The backend uses environment variables to configure the API connection and protect the API credentials from direct exposure in the frontend.
+The backend manages API communication using environment variables to configure the RapidAPI connection.
 
-A valid API key and an available RapidAPI subscription quota are required for successful translation requests.
+A valid RapidAPI key and available API request quota are required for successful translation.
 
 ## Security
 
-- API credentials are maintained in environment variables.
+- API credentials are stored in environment variables.
 - The `.env` file is excluded from Git tracking.
-- API keys should never be committed to a public repository.
-- The `.env.example` file can be used as a configuration reference without exposing private credentials.
+- Private API keys should never be committed to GitHub.
+- The `.env.example` file provides a reference for environment configuration.
 
 ## Learning Outcomes
 
-Through this project, I gained practical experience in:
+This project provides practical experience in:
 
-- Building user interfaces with React.
-- Styling responsive applications using Tailwind CSS.
-- Working with JavaScript and component-based development.
-- Integrating third-party translation APIs.
-- Connecting frontend applications with backend services.
-- Managing environment variables.
-- Handling API requests and errors.
-- Using Git and GitHub for version control.
-
-## Future Enhancements
-
-- Add support for more languages.
-- Introduce translation history.
-- Add speech-to-text functionality.
-- Implement text-to-speech functionality.
-- Improve translation loading and error feedback.
-- Deploy the application for public access.
+- React component-based development.
+- Responsive UI development using Tailwind CSS.
+- JavaScript programming.
+- Frontend and backend integration.
+- Third-party API integration.
+- Environment variable management.
+- API request and error handling.
+- Git and GitHub version control.
 
 ## Developer
 
@@ -172,16 +134,16 @@ Through this project, I gained practical experience in:
 GitHub Profile:  
 https://github.com/lglithika3-cpu
 
-## GitHub Repository
-
-**Text Translator**
+## Project Repository
 
 https://github.com/lglithika3-cpu/Text-Translator
 
 ---
 
-**Project:** Text Translator  
-**Technology:** React, Tailwind CSS, JavaScript, Node.js and RapidAPI  
-**Status:** Developed
+**Project Name:** Text Translator  
+**Project Type:** Web Application  
+**Frontend:** React and Tailwind CSS  
+**Backend:** Node.js  
+**Translation Service:** Google Translator MCP via RapidAPI
 
-*Built to demonstrate practical skills in frontend development, backend integration, API communication, and responsive web application development.*
+*Developed as a practical web development project to strengthen frontend development and API integration skills.*
