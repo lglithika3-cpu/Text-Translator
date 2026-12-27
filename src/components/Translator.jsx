@@ -61,7 +61,7 @@ export default function Translator() {
       </div>
 
       <div className="overflow-hidden rounded-[28px] border border-violet-100 bg-white shadow-[0_24px_70px_-28px_rgba(124,58,237,0.38)]">
-        <div className="grid h-[78px] grid-cols-[1fr_auto_1fr] items-center border-b-2 border-violet-100 bg-violet-50/80 px-5 sm:px-7">
+        <div className="grid h-[92px] grid-cols-[1fr_auto_1fr] items-center border-b-2 border-violet-100 bg-violet-50/80 px-5 sm:px-7">
           <LanguageSelector
             id="source-language"
             value={source}
