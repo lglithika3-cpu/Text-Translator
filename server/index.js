@@ -95,46 +95,70 @@ app.post('/api/translate', async (request, response) => {
   }
 
   try {
-    const apiResponse = await fetch(mcpUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-        'x-api-key': apiKey,
-        'x-api-host': apiHost,
-      },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'tools/call',
-        params: {
-          name: 'Translates',
-          arguments: {
-            q: normalizedText,
-            source: source === 'auto' ? 'auto' : source,
-            target: destination,
-            format: 'text',
-          },
-        },
-      }),
-    })
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 12000)
+    let apiResponse
 
-    const data = await apiResponse.json()
+    try {
+      apiResponse = await fetch(mcpUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+          'x-api-key': apiKey,
+          'x-api-host': apiHost,
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: 'Translates',
+            arguments: {
+              q: normalizedText,
+              source: source === 'auto' ? 'auto' : source,
+              target: destination,
+              format: 'text',
+            },
+          },
+        }),
+        signal: controller.signal,
+      })
+    } finally {
+      clearTimeout(timeoutId)
+    }
+
+    const data = await apiResponse.json().catch(() => ({}))
+    const getProviderMessage = () =>
+      data.error?.message || data.message || data.error || 'RapidAPI translation request failed.'
+    const isQuotaFailure = (message) =>
+      /quota|monthly|requests exhausted|limit exceeded|too many requests|rate limit|429/i.test(String(message))
 
     if (!apiResponse.ok) {
-      return response.status(apiResponse.status).json({
-        error: data.error?.message || data.message || 'RapidAPI translation request failed.',
-      })
+      const providerMessage = getProviderMessage()
+      if (isQuotaFailure(providerMessage) || apiResponse.status === 429) {
+        return response.status(429).json({
+          code: 'QUOTA_EXHAUSTED',
+          error: 'Your free RapidAPI quota has been exhausted or the request limit was reached. Please try again later or upgrade the API plan.',
+        })
+      }
+      return response.status(apiResponse.status).json({ error: String(providerMessage) })
     }
 
     if (data?.error) {
-      return response.status(502).json({
-        error: data.error.message || 'RapidAPI MCP translation failed.',
-      })
+      const providerMessage = data.error.message || data.error || 'RapidAPI MCP translation failed.'
+      if (isQuotaFailure(providerMessage)) {
+        return response.status(429).json({
+          code: 'QUOTA_EXHAUSTED',
+          error: 'Your free RapidAPI quota has been exhausted or the request limit was reached. Please try again later or upgrade the API plan.',
+        })
+      }
+      return response.status(502).json({ error: providerMessage })
     }
 
     const contentItems = data?.result?.content
     let translatedText = ''
+    let detectedLanguage = ''
 
     for (const item of Array.isArray(contentItems) ? contentItems : []) {
       if (typeof item?.text !== 'string') continue
@@ -150,8 +174,13 @@ app.post('/api/translate', async (request, response) => {
 
       if (candidate && typeof candidate === 'object') {
         if (candidate.message) {
-          const status = /quota|limit|exceeded/i.test(candidate.message) ? 429 : 502
-          return response.status(status).json({ error: candidate.message })
+          if (/quota|monthly|requests exhausted|limit exceeded|too many requests|rate limit|429/i.test(String(candidate.message))) {
+            return response.status(429).json({
+              code: 'QUOTA_EXHAUSTED',
+              error: 'Your free RapidAPI quota has been exhausted or the request limit was reached. Please try again later or upgrade the API plan.',
+            })
+          }
+          return response.status(502).json({ error: candidate.message })
         }
 
         translatedText =
@@ -161,6 +190,16 @@ app.post('/api/translate', async (request, response) => {
           candidate.data?.translations?.[0]?.translatedText ||
           candidate.data?.translatedText ||
           candidate.responseData?.translatedText ||
+          ''
+        detectedLanguage =
+          candidate.detectedLanguage ||
+          candidate.detectedSourceLanguage ||
+          candidate.sourceLanguage ||
+          candidate.src ||
+          candidate.data?.detectedLanguage ||
+          candidate.data?.detectedSourceLanguage ||
+          candidate.data?.sourceLanguage ||
+          candidate.data?.src ||
           ''
       } else if (typeof candidate === 'string') {
         translatedText = candidate
@@ -173,9 +212,15 @@ app.post('/api/translate', async (request, response) => {
       return response.status(502).json({ error: 'No translated text was returned.' })
     }
 
-    return response.json({ translatedText })
+    return response.json({ translatedText, detectedLanguage: detectedLanguage || undefined })
   } catch (error) {
     console.error('Translation API error:', error)
+    if (error.name === 'AbortError') {
+      return response.status(504).json({
+        code: 'UPSTREAM_TIMEOUT',
+        error: 'The translation service took too long to respond. Please try again.',
+      })
+    }
     return response.status(502).json({ error: 'Unable to reach the translation service.' })
   }
 })

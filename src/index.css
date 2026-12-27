@@ -55,3 +55,12 @@ textarea::-webkit-scrollbar-thumb {
   background: #f1f5f9;
   color: #475569;
 }
+
+.dark .icon-button {
+  color: #94a3b8;
+}
+
+.dark .icon-button:hover {
+  background: #1e293b;
+  color: #e2e8f0;
+}

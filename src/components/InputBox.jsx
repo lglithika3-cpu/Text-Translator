@@ -1,15 +1,21 @@
 import { Copy, Volume2, X } from 'lucide-react'
+import { useState } from 'react'
 
 export default function InputBox({ value, onChange, onClear, maxLength = 500 }) {
+  const [copied, setCopied] = useState(false)
+
   const speak = () => {
     if (!value) return
-    window.speechSynthesis?.cancel()
-    window.speechSynthesis?.speak(new SpeechSynthesisUtterance(value))
+    if (!window.speechSynthesis) return
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(value))
   }
 
   const copy = async () => {
     if (!value) return
-    await navigator.clipboard.writeText(value)
+    await navigator.clipboard?.writeText(value)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1400)
   }
 
   return (
@@ -19,7 +25,7 @@ export default function InputBox({ value, onChange, onClear, maxLength = 500 }) 
         onChange={(event) => onChange(event.target.value)}
         maxLength={maxLength}
         placeholder="Enter text"
-        className="h-full min-h-[290px] w-full resize-none border-0 bg-white px-7 pb-16 pt-7 text-lg leading-8 text-slate-800 outline-none placeholder:text-slate-400"
+        className="h-full min-h-[290px] w-full resize-none border-0 bg-white px-7 pb-16 pt-7 text-lg leading-8 text-slate-800 outline-none placeholder:text-slate-400 dark:bg-slate-900 dark:text-slate-100"
         aria-label="Text to translate"
       />
       <div className="absolute bottom-5 left-7 flex items-center gap-1">
@@ -27,7 +33,7 @@ export default function InputBox({ value, onChange, onClear, maxLength = 500 }) 
           <Volume2 size={18} />
         </button>
         <button type="button" onClick={copy} aria-label="Copy input" className="icon-button">
-          <Copy size={17} />
+          {copied ? <span className="text-[10px] font-bold">Done</span> : <Copy size={17} />}
         </button>
       </div>
       {value && (
